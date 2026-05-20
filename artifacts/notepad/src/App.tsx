@@ -28,7 +28,7 @@ function makePage(index: number): PageData {
   return {
     id: crypto.randomUUID(),
     name: `PAGE ${index}`,
-    lines: [makeLine(), makeLine()],
+    lines: Array.from({ length: 1000 }, () => makeLine()),
   };
 }
 
