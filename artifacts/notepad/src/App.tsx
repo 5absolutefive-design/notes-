@@ -536,17 +536,22 @@ export default function App() {
         </div>
       </div>
 
-      {/* Page name / title line */}
+      {/* Page name panel — full width bar */}
       <div
         style={{
-          background: "#fff",
-          borderTop: "2px solid #bbb",
-          borderBottom: "2px solid #bbb",
+          background: "#f0f0f0",
+          borderTop: "1px solid #999",
+          borderBottom: "2px solid #888",
           display: "flex",
           alignItems: "center",
           flexShrink: 0,
+          width: "100%",
+          minHeight: 30,
         }}
       >
+        <span style={{ fontSize: 11, color: "#888", paddingLeft: 8, paddingRight: 4, whiteSpace: "nowrap", userSelect: "none" }}>
+          Page:
+        </span>
         <input
           type="text"
           value={currentPage.name}
@@ -557,17 +562,18 @@ export default function App() {
             );
           }}
           data-testid="input-page-name"
-          placeholder="Page name..."
+          placeholder="Enter page name..."
           style={{
-            width: "100%",
+            flex: 1,
             border: "none",
             outline: "none",
-            padding: "6px 12px",
-            fontSize: 14,
-            fontWeight: 600,
+            padding: "4px 8px",
+            fontSize: 13,
+            fontWeight: 700,
             background: "transparent",
-            color: "#222",
-            letterSpacing: "0.03em",
+            color: "#111",
+            letterSpacing: "0.04em",
+            textTransform: "uppercase",
           }}
         />
       </div>
