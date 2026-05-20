@@ -282,6 +282,65 @@ export default function App() {
 
   return (
     <div className="flex flex-col h-screen bg-gray-200">
+      {/* Toolbar — at the very top */}
+      <div className="bg-gray-100 border-b border-gray-300 px-2 py-1.5 flex items-center gap-2 flex-wrap">
+        {/* Left group: file controls */}
+        <div className="flex gap-1 items-center">
+          <button className="toolbar-btn" title="Save" data-testid="btn-save" onClick={() => {}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+          </button>
+          <button className="toolbar-btn" title="Open" data-testid="btn-open" onClick={() => {}}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
+        </div>
+        <div className="w-px h-8 bg-gray-300" />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1">
+            <div className="relative">
+              <input list="font-list" className="toolbar-input" style={{ width: 120 }} value={fontName}
+                onChange={handleFontNameInput} onBlur={() => handleFontName(fontName)}
+                data-testid="input-font-name" placeholder="font name" />
+              <datalist id="font-list">{FONTS.map((f) => <option key={f} value={f} />)}</datalist>
+            </div>
+            <input type="number" className="toolbar-input" style={{ width: 54 }} value={fontSize}
+              min={1} max={200} onChange={handleFontSizeInput} data-testid="input-font-size" placeholder="size" />
+            <button className="toolbar-btn font-bold text-base" onClick={increaseFontSize} title="Increase font size" data-testid="btn-font-size-increase">A+</button>
+            <button className="toolbar-btn font-semibold text-sm" onClick={decreaseFontSize} title="Decrease font size" data-testid="btn-font-size-decrease">A-</button>
+          </div>
+          <div className="flex items-center gap-1">
+            <button className={`toolbar-btn font-bold text-base ${isBold ? "active" : ""}`} onClick={handleBold} title="Bold" data-testid="btn-bold">B</button>
+            <button className={`toolbar-btn underline font-semibold ${isUnderline ? "active" : ""}`} onClick={handleUnderline} title="Underline" data-testid="btn-underline">U</button>
+            <button className={`toolbar-btn font-semibold ${isStrikethrough ? "active" : ""}`} onClick={handleStrikethrough} title="Strikethrough" data-testid="btn-strikethrough"><span className="line-through">U</span></button>
+            <button className={`toolbar-btn font-semibold ${isHighlight ? "active" : ""}`} onClick={handleHighlight} title="Highlight" data-testid="btn-highlight" style={{ border: "2px solid #888" }}>U</button>
+            <button className="color-btn border border-gray-400" onClick={() => fontColorRef.current?.click()} title="Font color" data-testid="btn-font-color">
+              <span className="text-xs font-semibold">font color</span>
+              <div className="color-indicator" style={{ background: fontColor }} />
+            </button>
+            <input ref={fontColorRef} type="color" value={fontColor} onChange={(e) => handleFontColor(e.target.value)} style={{ position: "absolute", opacity: 0, width: 0, height: 0 }} data-testid="input-font-color" />
+            <button className="color-btn border border-gray-400" onClick={() => lineColorRef.current?.click()} title="Line/highlight color" data-testid="btn-line-color">
+              <span className="text-xs font-semibold">line color</span>
+              <div className="color-indicator" style={{ background: lineColor }} />
+            </button>
+            <input ref={lineColorRef} type="color" value={lineColor} onChange={(e) => handleLineColor(e.target.value)} style={{ position: "absolute", opacity: 0, width: 0, height: 0 }} data-testid="input-line-color" />
+          </div>
+        </div>
+        <div className="w-px h-20 bg-gray-300" />
+        <div className="flex flex-col gap-1">
+          {(["left", "center", "right"] as const).map((a) => (
+            <button key={a} className={`align-btn ${align === a ? "bg-blue-100 border border-blue-400" : "border border-transparent hover:bg-gray-200"}`}
+              onClick={() => handleAlign(a)} title={`Align ${a}`} data-testid={`btn-align-${a}`}>
+              <AlignIcon type={a} />
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Page tab bar */}
       <div
         style={{ background: "#111", display: "flex", alignItems: "center", height: 36, flexShrink: 0 }}
@@ -357,183 +416,6 @@ export default function App() {
         >
           <span style={{ fontSize: 16, lineHeight: 1 }}>+</span> NEW PAGE
         </button>
-      </div>
-
-      {/* Toolbar */}
-      <div className="bg-gray-100 border-b border-gray-300 px-2 py-1.5 flex items-center gap-2 flex-wrap">
-        {/* Left group: file controls */}
-        <div className="flex gap-1 items-center">
-          {/* Save icon */}
-          <button
-            className="toolbar-btn"
-            title="Save"
-            data-testid="btn-save"
-            onClick={() => {}}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-              <polyline points="17 21 17 13 7 13 7 21"/>
-              <polyline points="7 3 7 8 15 8"/>
-            </svg>
-          </button>
-          {/* Open icon */}
-          <button
-            className="toolbar-btn"
-            title="Open"
-            data-testid="btn-open"
-            onClick={() => {}}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Divider */}
-        <div className="w-px h-8 bg-gray-300" />
-
-        {/* Middle group: font + formatting */}
-        <div className="flex flex-col gap-1">
-          {/* Row 1: font name, size, A+ A- */}
-          <div className="flex items-center gap-1">
-            <div className="relative">
-              <input
-                list="font-list"
-                className="toolbar-input"
-                style={{ width: 120 }}
-                value={fontName}
-                onChange={handleFontNameInput}
-                onBlur={() => handleFontName(fontName)}
-                data-testid="input-font-name"
-                placeholder="font name"
-              />
-              <datalist id="font-list">
-                {FONTS.map((f) => (
-                  <option key={f} value={f} />
-                ))}
-              </datalist>
-            </div>
-            <input
-              type="number"
-              className="toolbar-input"
-              style={{ width: 54 }}
-              value={fontSize}
-              min={1}
-              max={200}
-              onChange={handleFontSizeInput}
-              data-testid="input-font-size"
-              placeholder="size"
-            />
-            <button
-              className="toolbar-btn font-bold text-base"
-              onClick={increaseFontSize}
-              title="Increase font size"
-              data-testid="btn-font-size-increase"
-            >
-              A+
-            </button>
-            <button
-              className="toolbar-btn font-semibold text-sm"
-              onClick={decreaseFontSize}
-              title="Decrease font size"
-              data-testid="btn-font-size-decrease"
-            >
-              A-
-            </button>
-          </div>
-          {/* Row 2: B U S H, font color, line color */}
-          <div className="flex items-center gap-1">
-            <button
-              className={`toolbar-btn font-bold text-base ${isBold ? "active" : ""}`}
-              onClick={handleBold}
-              title="Bold"
-              data-testid="btn-bold"
-            >
-              B
-            </button>
-            <button
-              className={`toolbar-btn underline font-semibold ${isUnderline ? "active" : ""}`}
-              onClick={handleUnderline}
-              title="Underline"
-              data-testid="btn-underline"
-            >
-              U
-            </button>
-            <button
-              className={`toolbar-btn line-through font-semibold ${isStrikethrough ? "active" : ""}`}
-              onClick={handleStrikethrough}
-              title="Strikethrough"
-              data-testid="btn-strikethrough"
-            >
-              <span className="line-through">U</span>
-            </button>
-            <button
-              className={`toolbar-btn font-semibold border ${isHighlight ? "active" : "border-gray-400"}`}
-              onClick={handleHighlight}
-              title="Highlight"
-              data-testid="btn-highlight"
-              style={{ border: "2px solid #888" }}
-            >
-              U
-            </button>
-
-            {/* Font color */}
-            <button
-              className="color-btn border border-gray-400"
-              onClick={() => fontColorRef.current?.click()}
-              title="Font color"
-              data-testid="btn-font-color"
-            >
-              <span className="text-xs font-semibold">font color</span>
-              <div className="color-indicator" style={{ background: fontColor }} />
-            </button>
-            <input
-              ref={fontColorRef}
-              type="color"
-              value={fontColor}
-              onChange={(e) => handleFontColor(e.target.value)}
-              style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
-              data-testid="input-font-color"
-            />
-
-            {/* Line/highlight color */}
-            <button
-              className="color-btn border border-gray-400"
-              onClick={() => lineColorRef.current?.click()}
-              title="Line/highlight color"
-              data-testid="btn-line-color"
-            >
-              <span className="text-xs font-semibold">line color</span>
-              <div className="color-indicator" style={{ background: lineColor }} />
-            </button>
-            <input
-              ref={lineColorRef}
-              type="color"
-              value={lineColor}
-              onChange={(e) => handleLineColor(e.target.value)}
-              style={{ position: "absolute", opacity: 0, width: 0, height: 0 }}
-              data-testid="input-line-color"
-            />
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="w-px h-20 bg-gray-300" />
-
-        {/* Right group: alignment */}
-        <div className="flex flex-col gap-1">
-          {(["left", "center", "right"] as const).map((a) => (
-            <button
-              key={a}
-              className={`align-btn ${align === a ? "bg-blue-100 border border-blue-400" : "border border-transparent hover:bg-gray-200"}`}
-              onClick={() => handleAlign(a)}
-              title={`Align ${a}`}
-              data-testid={`btn-align-${a}`}
-            >
-              <AlignIcon type={a} />
-            </button>
-          ))}
-        </div>
       </div>
 
       {/* Page name panel — full width bar */}
