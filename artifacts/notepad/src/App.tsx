@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
 
 const FONTS = [
   "Arial", "Times New Roman", "Courier New", "Georgia", "Verdana",
@@ -264,70 +264,133 @@ export default function App() {
     }
   };
 
+  const tabBarRef = useRef<HTMLDivElement>(null);
+
+  const scrollTabs = (dir: "left" | "right") => {
+    if (tabBarRef.current) {
+      tabBarRef.current.scrollBy({ left: dir === "left" ? -120 : 120, behavior: "smooth" });
+    }
+  };
+
+  // Scroll active tab into view when page changes
+  useLayoutEffect(() => {
+    const bar = tabBarRef.current;
+    if (!bar) return;
+    const activeTab = bar.children[currentPageIdx] as HTMLElement | undefined;
+    if (activeTab) activeTab.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }, [currentPageIdx]);
+
   return (
     <div className="flex flex-col h-screen bg-gray-200">
+      {/* Page tab bar */}
+      <div
+        style={{ background: "#111", display: "flex", alignItems: "center", height: 36, flexShrink: 0 }}
+      >
+        {/* Scroll left */}
+        <button
+          onClick={() => scrollTabs("left")}
+          data-testid="btn-scroll-tabs-left"
+          style={{
+            color: "#fff", background: "transparent", border: "none",
+            padding: "0 8px", cursor: "pointer", fontSize: 16, height: "100%",
+            display: "flex", alignItems: "center", flexShrink: 0,
+          }}
+        >
+          &#8249;
+        </button>
+        {/* Tabs */}
+        <div
+          ref={tabBarRef}
+          style={{
+            flex: 1, display: "flex", alignItems: "center",
+            overflowX: "hidden", height: "100%",
+          }}
+        >
+          {pages.map((page, idx) => (
+            <div
+              key={page.id}
+              onClick={() => setCurrentPageIdx(idx)}
+              data-testid={`tab-page-${idx}`}
+              style={{
+                padding: "0 18px",
+                height: "100%",
+                display: "flex",
+                alignItems: "center",
+                cursor: "pointer",
+                fontWeight: 700,
+                fontSize: 12,
+                letterSpacing: "0.06em",
+                color: idx === currentPageIdx ? "#fff" : "#aaa",
+                background: idx === currentPageIdx ? "#333" : "transparent",
+                borderRight: "1px solid #333",
+                flexShrink: 0,
+                userSelect: "none",
+                transition: "background 0.1s",
+              }}
+            >
+              {page.name}
+            </div>
+          ))}
+        </div>
+        {/* Scroll right */}
+        <button
+          onClick={() => scrollTabs("right")}
+          data-testid="btn-scroll-tabs-right"
+          style={{
+            color: "#fff", background: "transparent", border: "none",
+            padding: "0 8px", cursor: "pointer", fontSize: 16, height: "100%",
+            display: "flex", alignItems: "center", flexShrink: 0,
+          }}
+        >
+          &#8250;
+        </button>
+        {/* New page button */}
+        <button
+          onClick={addPage}
+          data-testid="btn-new-page"
+          style={{
+            color: "#fff", background: "#222", border: "none", borderLeft: "1px solid #444",
+            padding: "0 16px", cursor: "pointer", fontWeight: 700, fontSize: 12,
+            height: "100%", display: "flex", alignItems: "center", gap: 6,
+            letterSpacing: "0.05em", flexShrink: 0,
+          }}
+        >
+          <span style={{ fontSize: 16, lineHeight: 1 }}>+</span> NEW PAGE
+        </button>
+      </div>
+
       {/* Toolbar */}
       <div className="bg-gray-100 border-b border-gray-300 px-2 py-1.5 flex items-center gap-2 flex-wrap">
-        {/* Left group: page controls */}
-        <div className="flex flex-col gap-1 items-start">
-          <div className="flex gap-1">
-            {/* Save icon */}
-            <button
-              className="toolbar-btn"
-              title="Save"
-              data-testid="btn-save"
-              onClick={() => {}}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
-                <polyline points="17 21 17 13 7 13 7 21"/>
-                <polyline points="7 3 7 8 15 8"/>
-              </svg>
-            </button>
-            {/* Open icon */}
-            <button
-              className="toolbar-btn"
-              title="Open"
-              data-testid="btn-open"
-              onClick={() => {}}
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
-              </svg>
-            </button>
-          </div>
+        {/* Left group: file controls */}
+        <div className="flex gap-1 items-center">
+          {/* Save icon */}
           <button
-            className="toolbar-btn text-xs font-semibold"
-            data-testid="btn-new-page"
-            onClick={addPage}
-            style={{ width: 70 }}
+            className="toolbar-btn"
+            title="Save"
+            data-testid="btn-save"
+            onClick={() => {}}
           >
-            New page
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
           </button>
-          <div className="flex gap-1">
-            <button
-              className="toolbar-btn font-bold"
-              data-testid="btn-prev-page"
-              onClick={goToPrev}
-              disabled={currentPageIdx === 0}
-              style={{ opacity: currentPageIdx === 0 ? 0.4 : 1 }}
-            >
-              &lt;
-            </button>
-            <button
-              className="toolbar-btn font-bold"
-              data-testid="btn-next-page"
-              onClick={goToNext}
-              disabled={currentPageIdx >= pages.length - 1}
-              style={{ opacity: currentPageIdx >= pages.length - 1 ? 0.4 : 1 }}
-            >
-              &gt;
-            </button>
-          </div>
+          {/* Open icon */}
+          <button
+            className="toolbar-btn"
+            title="Open"
+            data-testid="btn-open"
+            onClick={() => {}}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+          </button>
         </div>
 
         {/* Divider */}
-        <div className="w-px h-20 bg-gray-300" />
+        <div className="w-px h-8 bg-gray-300" />
 
         {/* Middle group: font + formatting */}
         <div className="flex flex-col gap-1">
@@ -471,23 +534,6 @@ export default function App() {
             </button>
           ))}
         </div>
-      </div>
-
-      {/* Page tabs */}
-      <div
-        className="flex items-end px-4 pt-2"
-        style={{ background: "#d4d4d4", borderBottom: "2px solid #999" }}
-      >
-        {pages.map((page, idx) => (
-          <div
-            key={page.id}
-            className={`page-tab ${idx === currentPageIdx ? "active" : ""}`}
-            onClick={() => setCurrentPageIdx(idx)}
-            data-testid={`tab-page-${idx}`}
-          >
-            {page.name}
-          </div>
-        ))}
       </div>
 
       {/* Editor area */}
