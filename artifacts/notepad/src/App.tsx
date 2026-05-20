@@ -536,8 +536,44 @@ export default function App() {
         </div>
       </div>
 
+      {/* Page name / title line */}
+      <div
+        style={{
+          background: "#fff",
+          borderTop: "2px solid #bbb",
+          borderBottom: "2px solid #bbb",
+          display: "flex",
+          alignItems: "center",
+          flexShrink: 0,
+        }}
+      >
+        <input
+          type="text"
+          value={currentPage.name}
+          onChange={(e) => {
+            const val = e.target.value;
+            setPages((prev) =>
+              prev.map((p, i) => i === currentPageIdx ? { ...p, name: val } : p)
+            );
+          }}
+          data-testid="input-page-name"
+          placeholder="Page name..."
+          style={{
+            width: "100%",
+            border: "none",
+            outline: "none",
+            padding: "6px 12px",
+            fontSize: 14,
+            fontWeight: 600,
+            background: "transparent",
+            color: "#222",
+            letterSpacing: "0.03em",
+          }}
+        />
+      </div>
+
       {/* Editor area */}
-      <div className="flex-1 overflow-auto bg-white" style={{ borderTop: "1px solid #bbb" }}>
+      <div className="flex-1 overflow-auto bg-white">
         <div className="min-h-full">
           {currentPage.lines.map((line, lineIdx) => (
             <div key={line.id} className="editor-line" data-testid={`line-${lineIdx}`}>
